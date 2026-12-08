@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Skill Gap Analysis</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1>Student Skill Gap Analysis</h1>
+        <p class="subtitle">Track skill readiness, identify missing competencies, and manage learning progress</p>
+      </div>
+      <div class="topbar-actions">
+        <button id="printReportBtn" class="btn secondary" type="button">Print Report</button>
+        <button id="toggleNewStudentBtn" class="btn secondary" type="button">+ Add Student</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="printHeader" class="print-only">
+      <h1>Student Skill Gap Report</h1>
+      <p id="printMeta"></p>
+    </section>
+    <div id="statusBanner" class="banner hidden" role="alert"></div>
+
+    <section id="newStudentForm" class="card hidden">
+      <h2>Register New Student</h2>
+      <div class="grid-form">
+        <input id="newName" type="text" placeholder="Full name" />
+        <input id="newEmail" type="email" placeholder="College email" />
+        <input id="newBranch" type="text" placeholder="Branch (e.g. CSE)" />
+        <input id="newSemester" type="number" min="1" max="8" placeholder="Semester (1-8)" />
+        <select id="newRole" aria-label="Target role for new student"></select>
+        <button id="createStudentBtn" class="btn primary" type="button">Save Student</button>
+      </div>
+    </section>
+
+    <section class="card controls-bar">
+      <label for="studentSelect">
+        Student Profile
+        <select id="studentSelect"></select>
+      </label>
+      <label for="roleSelect">
+        Target Career Role
+        <select id="roleSelect"></select>
+      </label>
+      <div class="control-actions">
+        <button id="refreshBtn" class="btn secondary" type="button">Sync DB</button>
+        <button id="deleteStudentBtn" class="btn danger" type="button">Delete Student</button>
+      </div>
+    </section>
+
+    <nav class="tabs" aria-label="Views">
+      <button class="tab-btn active" type="button" data-tab="dashboard">Gap Dashboard</button>
+      <button class="tab-btn" type="button" data-tab="quiz">Skill Quiz</button>
+      <button class="tab-btn" type="button" data-tab="analytics">Class Analytics</button>
+    </nav>
+
+    <section id="tab-dashboard" class="tab-panel">
+      <div class="kpi-grid">
+        <div class="card kpi-card">
+          <div class="readiness-header">
+            <div>
+              <span class="kpi-label">Target Readiness</span>
+              <h2 id="readinessRole">Select a target role</h2>
+            </div>
+            <div class="score-badge" id="readinessScore">0%</div>
+          </div>
+          <div class="progress-track">
+            <div id="readinessFill" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <p id="readinessSummary" class="muted kpi-note"></p>
+        </div>
+
+        <div class="card kpi-card">
+          <span class="kpi-label">Skills Met</span>
+          <div class="kpi-value" id="kpiSkillsMet">0 / 0</div>
+          <p id="kpiSkillsSummary" class="muted kpi-note">Required skills at target level</p>
+        </div>
+
+        <div class="card kpi-card">
+          <span class="kpi-label">Study Checklist</span>
+          <div class="kpi-value" id="kpiPlanCompleted">0 / 0</div>
+          <p id="kpiPlanSummary" class="muted kpi-note">Recommended resources completed</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Required vs. Current Skills</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Skill</th>
+                <th>Priority</th>
+                <th>Progress vs. Target</th>
+                <th>Current Level (0-5)</th>
+                <th>Gap</th>
+                <th>Status</th>
+                <th class="no-print">Assess</th>
+              </tr>
+            </thead>
+            <tbody id="gapTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>Best-Fit Career Comparison</h2>
+          <span class="muted">Click any role card to switch target</span>
+        </div>
+        <div id="roleComparisonList" class="comparison-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Recommended Learning Plan</h2>
+            <p id="planProgressText" class="muted"></p>
+          </div>
+          <div class="filter-pills no-print" role="group" aria-label="Filter learning plan">
+            <button class="filter-pill active" type="button" data-filter="All">All</button>
+            <button class="filter-pill" type="button" data-filter="Pending">Pending</button>
+            <button class="filter-pill" type="button" data-filter="Completed">Completed</button>
+          </div>
+        </div>
+        <div id="recommendationsList"></div>
+      </div>
+
+      <div class="card">
+        <h2>Skill Progress History</h2>
+        <div id="auditLogList"></div>
+      </div>
+    </section>
+
+    <section id="tab-quiz" class="tab-panel hidden">
+      <div class="card">
+        <h2>Skill Assessment Quiz</h2>
+        <p class="muted">Select a skill and click Start Quiz to begin the timed assessment (45s per question). Submitting updates your skill level automatically.</p>
+        <div class="quiz-picker">
+          <select id="quizSkillSelect" aria-label="Select skill for quiz"></select>
+          <button id="loadQuizBtn" class="btn primary" type="button">Start Quiz</button>
+        </div>
+        <div id="quizTimerBar" class="quiz-timer hidden">
+          <span id="quizTimerMeta"></span>
+          <span id="quizTimerClock" class="timer-clock">00:00</span>
+        </div>
+        <div id="quizContainer"></div>
+        <div id="quizResult" class="quiz-result hidden"></div>
+      </div>
+    </section>
+
+    <section id="tab-analytics" class="tab-panel hidden">
+      <div class="card">
+        <div class="section-head">
+          <h2>Batch-Wide Skill Gap Summary</h2>
+          <label class="inline-filter no-print" for="analyticsBranchFilter">
+            Branch
+            <select id="analyticsBranchFilter">
+              <option value="">All Branches</option>
+            </select>
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Skill</th>
+                <th>Students Evaluated</th>
+                <th>Students With Gap</th>
+                <th>Average Gap</th>
+              </tr>
+            </thead>
+            <tbody id="analyticsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

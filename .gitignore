@@ -1,0 +1,16 @@
+.env
+database/skill_gap.db
+vendor/
+__pycache__/
+*.pyc
+*.pyo
+*.zip
+.pytest_cache/
+.coverage
+htmlcov/
+venv/
+.venv/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
